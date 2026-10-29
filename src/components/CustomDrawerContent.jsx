@@ -908,32 +908,49 @@ const CustomDrawerContent = (props) => {
           </TouchableOpacity>
         ))}
 
-        {/* Delete Account */}
-        <TouchableOpacity
-          style={styles.logoutButton}
-          onPress={handleDeleteAccount}
-          activeOpacity={0.7}
-          disabled={deleteStatus === 'loading'} // Disable while loading
-        >
-          {deleteStatus === 'loading' ? (
-             <ActivityIndicator size="small" color="#ccc" />
-          ) : (
-             <MaterialCommunityIcons name="delete-outline" size={22} color="#ccc" />
-          )}
-          <Text style={styles.logoutText}>
-            {deleteStatus === 'loading' ? 'Deleting...' : 'Delete Account'}
-          </Text>
-        </TouchableOpacity>
+        {userId ? (
+          <>
+            {/* Delete Account */}
+            <TouchableOpacity
+              style={styles.logoutButton}
+              onPress={handleDeleteAccount}
+              activeOpacity={0.7}
+              disabled={deleteStatus === 'loading'} // Disable while loading
+            >
+              {deleteStatus === 'loading' ? (
+                 <ActivityIndicator size="small" color="#ccc" />
+              ) : (
+                 <MaterialCommunityIcons name="delete-outline" size={22} color="#ccc" />
+              )}
+              <Text style={styles.logoutText}>
+                {deleteStatus === 'loading' ? 'Deleting...' : 'Delete Account'}
+              </Text>
+            </TouchableOpacity>
 
-        {/* Logout */}
-        <TouchableOpacity
-          style={[styles.logoutButton, { marginTop: 10 }]}
-          onPress={handleLogout}
-          activeOpacity={0.7}
-        >
-          <MaterialCommunityIcons name="logout" size={22} color="#ccc" />
-          <Text style={styles.logoutText}>Logout</Text>
-        </TouchableOpacity>
+            {/* Logout */}
+            <TouchableOpacity
+              style={[styles.logoutButton, { marginTop: 10 }]}
+              onPress={handleLogout}
+              activeOpacity={0.7}
+            >
+              <MaterialCommunityIcons name="logout" size={22} color="#ccc" />
+              <Text style={styles.logoutText}>Logout</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          // Guest: offer sign-in instead of account actions
+          <TouchableOpacity
+            style={styles.logoutButton}
+            onPress={() => {
+              props.navigation.closeDrawer();
+              props.navigation.navigate('SignIn');
+            }}
+            activeOpacity={0.7}
+          >
+            <MaterialCommunityIcons name="login" size={22} color="#ccc" />
+            <Text style={styles.logoutText}>Sign In</Text>
+          </TouchableOpacity>
+        )}
 
         <Text style={styles.versionText}>Version {version}</Text>
       </ScrollView>

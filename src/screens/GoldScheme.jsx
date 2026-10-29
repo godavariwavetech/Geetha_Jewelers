@@ -1601,13 +1601,17 @@ const GoldScheme = () => {
   const tabs = ['Gold', 'Silver', 'Platinum'];
 
   useEffect(() => {
+    // Rates and scheme banners are public; guests can browse them.
+    dispatch(fetchDailyMetalRates());
+    dispatch(fetchSchemeBanners());
     if (customerId) {
       dispatch(checkSchemeHolder(customerId));
-      dispatch(fetchDailyMetalRates());
-      dispatch(fetchSchemeBanners()); 
-         dispatch(fetchUserSchemes(customerId));// Fetch banners
+      dispatch(fetchUserSchemes(customerId));
     }
   }, [dispatch, customerId]);
+
+  // Guests see the rates & schemes view; registration needs an account.
+  const showSchemeUI = !customerId || isRegistered;
 
   const getDisplayRates = () => {
     if (!metalRates) return [];
@@ -1702,7 +1706,7 @@ const GoldScheme = () => {
   const handleBannerPress = (bannerUrl) => {
     if (!bannerUrl) return;
     // Pass the banner URL to the next screen
-    if (isRegistered) {
+    if (showSchemeUI) {
        navigation.navigate('SchemeDetailsScreen', { bannerImage: bannerUrl });
     }
   };
@@ -1830,7 +1834,7 @@ const renderGoldSchemeUI = () => (
     </View>
 
     {/* 5. My Schemes Section - Now showing ALL data */}
-    {userSchemes && userSchemes.length > 0 && (
+    {customerId && userSchemes && userSchemes.length > 0 && (
       <View style={{ paddingHorizontal: 16, marginTop: 24 }}>
         <View style={styles.schemeHeader}>
           <Text style={styles.schemeHeaderTitle}>My Schemes</Text>
@@ -1907,14 +1911,14 @@ return (
           <Ionicons name="arrow-back" size={24} color="#fff" />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>
-          {isRegistered ? 'Gold Rates & Schemes' : 'Scheme Registration'}
+          {showSchemeUI ? 'Gold Rates & Schemes' : 'Scheme Registration'}
         </Text>
         <View style={styles.headerPlaceholder} />
       </View>
 
       {/* The content below the header scrolls */}
       <View style={{ flex: 1 }}>
-        {isRegistered ? renderGoldSchemeUI() : renderRegistrationForm()}
+        {showSchemeUI ? renderGoldSchemeUI() : renderRegistrationForm()}
       </View>
     </View>
   );

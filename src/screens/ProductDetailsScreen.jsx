@@ -1311,6 +1311,7 @@ import {
 } from '../redux/slices/wishlistSlice';
 import { fetchProductDetails, fetchRecommendedProducts } from '../redux/slices/categorySlice';
 import { addToCart } from '../redux/slices/cartSlice';
+import { promptSignIn } from '../utils/requireLogin';
 
 const { width } = Dimensions.get('window');
 
@@ -1335,7 +1336,9 @@ const ProductDetailsScreen = () => {
   const [localProductDetails, setLocalProductDetails] = useState(null);
   const [localRecommendedProducts, setLocalRecommendedProducts] = useState([]);
   const [wishlistLoading, setWishlistLoading] = useState({});
-  const currentUserId = customerId || routeUserId;
+  // Guests browse with the default user id (same as Home/Categories);
+  // wishlist and cart below still require a signed-in customer.
+  const currentUserId = customerId || routeUserId || 1;
 
   const [selectedSize, setSelectedSize] = useState(null);
   const [sizeChartVisible, setSizeChartVisible] = useState(false);
@@ -1412,11 +1415,8 @@ const [selectedWeightData, setSelectedWeightData] = useState(null);
 
   // Wishlist toggle
   const handleWishlistToggle = async (isRecommended = false, item = null) => {
-    if (!currentUserId) {
-      Alert.alert('Sign In Required', 'Please sign in to manage your wishlist.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Sign In', onPress: () => navigation.navigate('SignIn') },
-      ]);
+    if (!customerId) {
+      promptSignIn(navigation, 'Please sign in to manage your wishlist.');
       return;
     }
 
@@ -1443,7 +1443,7 @@ const [selectedWeightData, setSelectedWeightData] = useState(null);
           setLocalProductDetails(prev => ({ ...prev, wishlist_flag: 0, wishlist_id: null }));
         }
       } else {
-        const result = await dispatch(addToWishlist({ user_id: currentUserId, product_id: parseInt(productId) })).unwrap();
+        const result = await dispatch(addToWishlist({ user_id: customerId, product_id: parseInt(productId) })).unwrap();
         const newWishlistId = result?.wishlist_id;
 
         if (isRecommended) {
@@ -1476,11 +1476,8 @@ const [selectedWeightData, setSelectedWeightData] = useState(null);
 
   // Add to cart
   const handleAddToCart = async () => {
-    if (!currentUserId) {
-      Alert.alert('Sign In Required', 'Please sign in to add items to your cart.', [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Sign In', onPress: () => navigation.navigate('SignIn') },
-      ]);
+    if (!customerId) {
+      promptSignIn(navigation, 'Please sign in to add items to your cart.');
       return;
     }
 
@@ -1509,7 +1506,7 @@ const [selectedWeightData, setSelectedWeightData] = useState(null);
   return;
 }
       await dispatch(addToCart({
-  user_id: currentUserId,
+  user_id: customerId,
   product_id: parseInt(product_id),
   size_id,
   weight_id: selectedWeightData?.id || 0,

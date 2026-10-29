@@ -423,6 +423,7 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import { useDispatch, useSelector } from 'react-redux';
 import { requestOtp } from '../redux/slices/authSlice';
 import { TERMS_OF_USE, PRIVACY_POLICY } from '../utils/policyContent';
+import { exitSignInFlow } from '../utils/requireLogin';
 
 const { width, height } = Dimensions.get('window');
 
@@ -657,6 +658,16 @@ const [checkboxAgreed, setCheckboxAgreed] = useState(false);
       </Text>
     )}
   </TouchableOpacity>
+
+  <TouchableOpacity
+    style={styles.guestButton}
+    onPress={() => exitSignInFlow(navigation)}
+    activeOpacity={0.7}
+  >
+    <Text style={styles.guestButtonText} includeFontPadding={false}>
+      Skip & Continue as Guest
+    </Text>
+  </TouchableOpacity>
 </View>
             </View>
           </ImageBackground>
@@ -847,6 +858,17 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
     lineHeight: responsiveFontSize(2.4),
+  },
+  guestButton: {
+    alignItems: 'center',
+    marginTop: responsiveHeight(2),
+    paddingVertical: responsiveHeight(1),
+  },
+  guestButtonText: {
+    fontSize: responsiveFontSize(1.8),
+    fontWeight: '600',
+    color: '#832729',
+    textDecorationLine: 'underline',
   },
   modalOverlay: {
     flex: 1,

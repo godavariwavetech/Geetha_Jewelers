@@ -4145,7 +4145,7 @@ const IndividualCategory = () => {
   const displayedProducts = getFilteredAndSortedProducts();
 
   const handleWishlistToggle = async (item) => {
-    if (!userId || userId === 1) {
+    if (!customerId) {
       Alert.alert(
         'Sign In Required',
         'Please sign in to manage your wishlist.',
@@ -4174,7 +4174,7 @@ const IndividualCategory = () => {
     } else {
       try {
         const result = await dispatch(
-          addToWishlist({ user_id: userId, product_id: productId })
+          addToWishlist({ user_id: customerId, product_id: productId })
         ).unwrap();
 
         const newWishlistId = result?.wishlist_id;

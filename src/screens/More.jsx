@@ -552,7 +552,7 @@ import {
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import MaterialIcon from "react-native-vector-icons/MaterialIcons";
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../redux/slices/authSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -569,6 +569,7 @@ const FONTS = {
 
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useDispatch();
+  const customerId = useSelector((state) => state.Auth?.customerId);
 const insets = useSafeAreaInsets();
   const handleLogout = () => {
     Alert.alert(
@@ -663,12 +664,19 @@ const insets = useSafeAreaInsets();
             />
           </View> */}
 
-          {/* Logout Button */}
+          {/* Logout Button (Sign In for guests) */}
           <View style={styles.logoutContainer}>
-            <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-              <Icon name="log-out" size={18} color="#fff" />
-              <Text style={styles.logoutText}>Logout</Text>
-            </TouchableOpacity>
+            {customerId ? (
+              <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
+                <Icon name="log-out" size={18} color="#fff" />
+                <Text style={styles.logoutText}>Logout</Text>
+              </TouchableOpacity>
+            ) : (
+              <TouchableOpacity style={styles.logoutButton} onPress={() => navigation.navigate('SignIn')}>
+                <Icon name="log-in" size={18} color="#fff" />
+                <Text style={styles.logoutText}>Sign In</Text>
+              </TouchableOpacity>
+            )}
           </View>
         </ScrollView>
       </View>

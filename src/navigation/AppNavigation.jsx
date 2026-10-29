@@ -45,9 +45,17 @@ import Splash2 from '../screens/Splash2';
 import PdfViewerScreen from '../screens/PdfViewerScreen';
 import Form from '../screens/Form';
 import DrawerNavigation from './DrawerNavigation';
+import withLoginRequired from '../components/LoginRequired';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
+
+// Account-only screens: guests see a sign-in prompt instead (App Store 5.1.1(v)).
+const Guarded = Object.fromEntries(
+  Object.entries({ Payment, Cart, WishList, OrderDetails, MyAddresses, MyOrders, ApplyCouponScreen, OrderSuccessScreen, Profile1, Form, SchemeApplicationScreen, MySchemesScreen, IndividualSchemeDetails })
+    .map(([name, screen]) => [name, withLoginRequired(screen)]),
+);
+
 
 export const TabNavigator = ({ route }) => {
   const insets = useSafeAreaInsets();
@@ -213,19 +221,19 @@ const AppNavigation = () => {
         {/* <Stack.Screen name="TabNavigator" component={TabNavigator} /> */}
         <Stack.Screen name="DrawerNavigation" component={DrawerNavigation} />
         <Stack.Screen name="ProductDetailsScreen" component={ProductDetailsScreen} />
-        <Stack.Screen name="Payment" component={Payment} />
-        <Stack.Screen name="Cart" component={Cart} />
-        <Stack.Screen name="WishList" component={WishList} /> 
+        <Stack.Screen name="Payment" component={Guarded.Payment} />
+        <Stack.Screen name="Cart" component={Guarded.Cart} />
+        <Stack.Screen name="WishList" component={Guarded.WishList} /> 
         <Stack.Screen name="Rewards" component={Rewards} />
-        <Stack.Screen name="OrderDetails" component={OrderDetails} />
+        <Stack.Screen name="OrderDetails" component={Guarded.OrderDetails} />
         <Stack.Screen name="RefundPolicyScreen" component={RefundPolicyScreen} />
         <Stack.Screen name="ReturnPolicyScreen" component={ReturnPolicyScreen} />
         <Stack.Screen name="TermsAndConditionsScreen" component={TermsAndConditionsScreen} />
         <Stack.Screen name="AboutUsScreen" component={AboutUsScreen} />
-        <Stack.Screen name="MyAddresses" component={MyAddresses} />
-        <Stack.Screen name="MyOrders" component={MyOrders} />
+        <Stack.Screen name="MyAddresses" component={Guarded.MyAddresses} />
+        <Stack.Screen name="MyOrders" component={Guarded.MyOrders} />
         <Stack.Screen name="Location" component={Location} />
-        <Stack.Screen name="ApplyCouponScreen" component={ApplyCouponScreen} />
+        <Stack.Screen name="ApplyCouponScreen" component={Guarded.ApplyCouponScreen} />
         <Stack.Screen name="More" component={More} />
         <Stack.Screen name="ContactUs" component={ContactUs} />
    
@@ -234,17 +242,17 @@ const AppNavigation = () => {
         {/* <Stack.Screen name="SelectOnMap" component={SelectOnMap} /> */}
         
        
-        <Stack.Screen name="OrderSuccessScreen" component={OrderSuccessScreen} />
-        <Stack.Screen name="Profile1" component={Profile1} />
+        <Stack.Screen name="OrderSuccessScreen" component={Guarded.OrderSuccessScreen} />
+        <Stack.Screen name="Profile1" component={Guarded.Profile1} />
         <Stack.Screen name="OnBoard1" component={OnBoard1} />
         <Stack.Screen name="OnBoard2" component={OnBoard2} />
         <Stack.Screen name="SchemeDetailsScreen" component={SchemeDetailsScreen} />
         <Stack.Screen name="Splash2" component={Splash2} />
         <Stack.Screen name="PdfViewerScreen" component={PdfViewerScreen} />
-        <Stack.Screen name="Form" component={Form} />
-        <Stack.Screen name="SchemeApplicationScreen" component={SchemeApplicationScreen} />
-        <Stack.Screen name="MySchemesScreen" component={MySchemesScreen} />
-        <Stack.Screen name="IndividualSchemeDetails" component={IndividualSchemeDetails} />
+        <Stack.Screen name="Form" component={Guarded.Form} />
+        <Stack.Screen name="SchemeApplicationScreen" component={Guarded.SchemeApplicationScreen} />
+        <Stack.Screen name="MySchemesScreen" component={Guarded.MySchemesScreen} />
+        <Stack.Screen name="IndividualSchemeDetails" component={Guarded.IndividualSchemeDetails} />
         <Stack.Screen name="GoldScheme" component={GoldScheme} />
       </Stack.Navigator>
     </NavigationContainer>

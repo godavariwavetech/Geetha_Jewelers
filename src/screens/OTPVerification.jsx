@@ -620,6 +620,7 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import {useDispatch} from 'react-redux';
 import {customerLogin, requestOtp} from '../redux/slices/authSlice';
+import {exitSignInFlow} from '../utils/requireLogin';
 
 const {height} = Dimensions.get('window');
 
@@ -750,7 +751,8 @@ const OTPVerificationScreen = ({navigation, route}) => {
         ...(isNewUser && email && {customerEmail: email.trim()}),
       };
       await dispatch(customerLogin(payload)).unwrap();
-      navigation.replace('DrawerNavigation');
+      // Back to the screen that asked for sign-in, or into the app.
+      exitSignInFlow(navigation);
     } catch (err) {
       setErrorMessage(err?.message || 'Login failed. Please try again.');
       setErrorModalVisible(true);
