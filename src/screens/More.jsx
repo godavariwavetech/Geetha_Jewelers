@@ -549,11 +549,12 @@ import {
   StatusBar,
   Platform,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import MaterialIcon from "react-native-vector-icons/MaterialIcons";
 import { useDispatch, useSelector } from 'react-redux';
-import { logout } from '../redux/slices/authSlice';
+import { logout, deleteUserAccount } from '../redux/slices/authSlice';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -570,7 +571,48 @@ const FONTS = {
 const ProfileScreen = ({ navigation }) => {
   const dispatch = useDispatch();
   const customerId = useSelector((state) => state.Auth?.customerId);
+  const deleteStatus = useSelector((state) => state.Auth?.deleteAccountStatus);
 const insets = useSafeAreaInsets();
+
+  const handleDeleteAccount = () => {
+    Alert.alert(
+      "Delete Account",
+      "Are you sure you want to permanently delete your account? This action cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Yes, Delete",
+          style: "destructive",
+          onPress: async () => {
+            if (!customerId) {
+              Alert.alert("Error", "User ID not found");
+              return;
+            }
+            try {
+              await dispatch(deleteUserAccount({ userId: customerId })).unwrap();
+              await AsyncStorage.clear();
+              Alert.alert('Account Deleted', 'Your account has been successfully deleted.', [
+                {
+                  text: 'OK',
+                  onPress: () => {
+                    navigation.reset({
+                      index: 0,
+                      routes: [{ name: 'SignIn' }],
+                    });
+                  },
+                },
+              ]);
+            } catch (error) {
+              console.error('Delete account failed:', error);
+              Alert.alert('Error', error?.message || 'Failed to delete account. Please try again.');
+            }
+          },
+        },
+      ],
+      { cancelable: true }
+    );
+  };
+
   const handleLogout = () => {
     Alert.alert(
       "Logout",
@@ -654,6 +696,26 @@ const insets = useSafeAreaInsets();
             </View>
             <Icon name="chevron-right" size={20} color="#fff" />
           </TouchableOpacity>
+
+          {customerId ? (
+            <TouchableOpacity
+              style={styles.optionCard}
+              onPress={handleDeleteAccount}
+              disabled={deleteStatus === 'loading'}
+            >
+              <View style={styles.optionLeft}>
+                {deleteStatus === 'loading' ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <MaterialCommunityIcons name="delete-outline" size={20} color="#fff" />
+                )}
+                <Text style={styles.optionText}>
+                  {deleteStatus === 'loading' ? 'Deleting...' : 'Delete Account'}
+                </Text>
+              </View>
+              <Icon name="chevron-right" size={20} color="#fff" />
+            </TouchableOpacity>
+          ) : null}
 
           {/* Banner */}
           {/* <View style={styles.bannerCard}>
