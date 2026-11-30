@@ -9,13 +9,9 @@ export const promptSignIn = (navigation, message = 'Please sign in to continue.'
   ]);
 };
 
-// Leave the sign-in flow: return to the screen that asked for login if the
-// user came from inside the app, otherwise open the app as a guest.
+// Leave the sign-in flow. Always rebuild the stack with a fresh DrawerNavigation
+// so every screen mounts with the logged-in state (goBack() onto an already
+// mounted guest Drawer left a blank white screen on iOS).
 export const exitSignInFlow = (navigation) => {
-  const routes = navigation.getState()?.routes || [];
-  if (routes.some((r) => r.name === 'DrawerNavigation')) {
-    navigation.goBack();
-  } else {
-    navigation.reset({ index: 0, routes: [{ name: 'DrawerNavigation' }] });
-  }
+  navigation.reset({ index: 0, routes: [{ name: 'DrawerNavigation' }] });
 };
